@@ -101,6 +101,16 @@ h1{font-size:clamp(26px,4.2vw,42px);font-weight:700;letter-spacing:-.03em;line-h
 .btn.ghost{margin-top:0;background:transparent;color:var(--lime);border:1px solid var(--lime);font-size:15px}
 .btn.ghost:disabled{opacity:.6;cursor:wait}
 .btn.sm{width:auto;padding:10px 22px;font-size:14px;margin-top:10px}
+.pngopts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;font-size:14px}
+.pngopts label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.pngopts label{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--tx);transition:border-color .2s,background .2s}
+.pngopts label:hover{border-color:rgba(191,242,58,.35)}
+.pngopts input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border-radius:6px;border:1.5px solid var(--mut);background:transparent;display:grid;place-content:center;cursor:pointer;transition:background .2s,border-color .2s}
+.pngopts input::before{content:"";width:9px;height:9px;transform:scale(0);transition:transform .15s;clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%)}
+.pngopts input:checked{background:var(--lime);border-color:var(--lime)}
+.pngopts input:checked::before{background:#0c1404;transform:scale(1)}
+.pngopts input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.pngopts .btn{width:100%;margin-top:6px}
 #scanMsg{font-size:13px;color:var(--g1);margin-top:10px;line-height:1.5}
 .key{margin-top:10px;font-size:13px}
 .fld input.flash{animation:flash 1.3s}
@@ -222,9 +232,9 @@ ol{margin:10px 0 2px;padding-left:20px;line-height:1.7}
     <h3 class="gh">Material</h3>
     <div class="form"><div class="fld"><label>Preço do filamento (R$/kg)</label><input type="number" inputmode="decimal" id="precoFilamento" value="120" step="0.01"></div><div class="fld"><label>Peso total da mesa (g)</label><input type="number" inputmode="decimal" id="peso" value="12" step="1"><small class="hn">como mostra o fatiador</small></div></div>
     <h3 class="gh">Impressão</h3>
-    <div class="form"><div class="fld"><label>Tempo total da mesa (horas)</label><input type="number" inputmode="decimal" id="tempo" value="0.5" step="0.1"><small class="hn">ex.: 1h30 = 1.5</small></div><div class="fld"><label>Consumo da impressora (W)</label><input type="number" inputmode="decimal" id="potencia" value="250" step="1"></div><div class="fld"><label>Preço do kWh (R$)</label><input type="number" inputmode="decimal" id="kwh" value="0.95" step="0.01"></div><div class="fld"><label>Cópias na mesa</label><input type="number" inputmode="numeric" id="copias" value="1" min="1" step="1"><small class="hn">peças impressas juntas</small></div></div>
+    <div class="form"><div class="fld"><label>Tempo total da mesa (horas)</label><input type="text" inputmode="decimal" id="tempo" value="0,5" autocomplete="off"><small class="hn">ex.: 1:30</small></div><div class="fld"><label>Consumo da impressora (W)</label><input type="number" inputmode="decimal" id="potencia" value="250" step="1"></div><div class="fld"><label>Preço do kWh (R$)</label><input type="number" inputmode="decimal" id="kwh" value="0.95" step="0.01"></div><div class="fld"><label>Cópias na mesa</label><input type="number" inputmode="numeric" id="copias" value="1" min="1" step="1"><small class="hn">peças impressas juntas</small></div></div>
     <h3 class="gh">Extras</h3>
-    <div class="form"><div class="fld"><label>Valor da impressora (R$)</label><input type="number" inputmode="decimal" id="valorMaquina" value="1500" step="1"><small class="hn">usado para calcular o desgaste</small></div><div class="fld"><label>Insumos/acabamento (R$)</label><input type="number" inputmode="decimal" id="insumos" value="0.25" step="0.01"><small class="hn">argola, caixa...</small></div><div class="fld"><label>Margem de falha (%)</label><input type="number" inputmode="decimal" id="falha" value="10" step="1"><small class="hn">cobre peças que dão errado</small></div><div class="fld"><label>Comissão do modelador (R$)</label><input type="number" inputmode="decimal" id="comissao" value="0" step="0.01"><small class="hn">valor fixo por peça</small></div></div>
+    <div class="form"><div class="fld"><label>Valor da impressora (R$)</label><input type="number" inputmode="decimal" id="valorMaquina" value="1500" step="1"><small class="hn">usado para calcular o desgaste</small></div><div class="fld"><label>Insumos/acabamento (R$)</label><input type="number" inputmode="decimal" id="insumos" value="0.25" step="0.01"><small class="hn">argola, caixa...</small></div><div class="fld"><label>Margem de falha (%)</label><input type="number" inputmode="decimal" id="falha" value="10" step="1"><small class="hn">cobre peças que dão errado</small></div><div class="fld"><label>Comissão do modelador (%)</label><input type="number" inputmode="decimal" id="comissao" value="0" step="1"><small class="hn">% sobre o custo da peça</small></div></div>
     <button class="btn" id="btnCalc" type="button"><span class="shiny">Calcular Custos e Preços</span></button>
    </section>
    </div>
@@ -240,7 +250,7 @@ ol{margin:10px 0 2px;padding-left:20px;line-height:1.7}
      <li><span>Desgaste da impressora<small>depreciação</small></span><b id="outDepreciacao">R$ 0,00</b></li>
      <li><span>Insumos<small>argola, caixa...</small></span><b id="outInsumos">R$ 0,00</b></li>
      <li><span>Margem de falha<small>reserva para erros</small></span><b id="outFalha">R$ 0,00</b></li>
-     <li><span>Comissão do modelador<small>valor por peça</small></span><b id="outComissao">R$ 0,00</b></li>
+     <li><span>Comissão do modelador<small>% sobre o custo</small></span><b id="outComissao">R$ 0,00</b></li>
     </ul>
    </section>
 
@@ -253,6 +263,17 @@ ol{margin:10px 0 2px;padding-left:20px;line-height:1.7}
    </table></div>
    <button class="btn ghost sm" id="btnExport" type="button" style="margin-top:14px">⬇️ Exportar para planilha</button>
    <div id="expMsg" role="status" style="font-size:13px;color:var(--g1);margin-top:10px"></div>
+   <button class="btn ghost sm" id="btnPngToggle" type="button" style="margin-top:10px">🖼️ Exportar imagem (PNG)</button>
+   <div id="pngBox" hidden>
+    <div class="pngopts">
+     <label><input type="checkbox" value="par" checked> Parâmetros</label>
+     <label><input type="checkbox" value="cust" checked> Custos por peça</label>
+     <label><input type="checkbox" value="tot" checked> Custo total</label>
+     <label><input type="checkbox" value="venda" checked> Estratégia de venda</label>
+     <button class="btn sm" id="btnPng" type="button">Gerar PNG</button>
+    </div>
+    <div id="pngMsg" role="status" style="font-size:13px;color:var(--g1);margin-top:10px"></div>
+   </div>
   </section>
    </div>
   </div>
@@ -327,14 +348,20 @@ document.querySelectorAll('[data-sec]').forEach(s=>so.observe(s));
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
 
 /* Cálculo */
+function parseHoras(v){
+  v=String(v).trim().toLowerCase();
+  const m=v.match(/^(\d+)\s*(h|:)\s*(\d{1,2})?$/);
+  if(m) return +m[1]+(m[3]?+m[3]/60:0);
+  return parseFloat(v.replace(',','.'))||0;
+}
 function calcular(){
   const n=id=>parseFloat($(id).value)||0;
-  const pf=n('precoFilamento'),peso=n('peso'),tempo=n('tempo'),pot=n('potencia'),kwh=n('kwh'),vm=n('valorMaquina'),ins=n('insumos'),fal=n('falha'),com=n('comissao'),cop=Math.max(1,Math.round(n('copias'))||1);
+  const pf=n('precoFilamento'),peso=n('peso'),tempo=parseHoras($('tempo').value),pot=n('potencia'),kwh=n('kwh'),vm=n('valorMaquina'),ins=n('insumos'),fal=n('falha'),com=n('comissao'),cop=Math.max(1,Math.round(n('copias'))||1);
   const mat=(peso/1000)*pf/cop,en=(pot/1000)*tempo*kwh/cop,dep=(vm/4000)*tempo/cop;
   $('copiasInfo').textContent=cop>1?`Material, energia e desgaste divididos entre ${cop} cópias na mesa`:'';
-  const sub=mat+en+dep+ins,vf=sub*(fal/100),tot=sub+vf+com;
+  const sub=mat+en+dep+ins,vf=sub*(fal/100),comV=sub*(com/100),tot=sub+vf+comV;
   count($('outMaterial'),mat);count($('outEnergia'),en);count($('outDepreciacao'),dep);
-  count($('outInsumos'),ins);count($('outFalha'),vf);count($('outComissao'),com);count($('outCustoTotal'),tot);
+  count($('outInsumos'),ins);count($('outFalha'),vf);count($('outComissao'),comV);count($('outCustoTotal'),tot);
 
   const vendas=[{qtd:1,nome:'1 unidade (avulso)',mult:3.5},{qtd:20,nome:'Pacote 20 un.',mult:2.5},{qtd:70,nome:'Pacote 70 un.',mult:2.1},{qtd:100,nome:'Pacote 100 un.',mult:1.8}];
   let html='';const rows=[];
@@ -344,7 +371,7 @@ function calcular(){
     html+=`<tr style="animation-delay:${i*90}ms"><td><strong>${v.nome}</strong></td><td data-l="Preço de cada peça">${money(pu)}</td><td data-l="Cliente paga"><strong>${money(pp)}</strong></td><td data-l="Seu lucro">${money(lucro)}</td></tr>`;
   });
   $('tabelaVendas').innerHTML=html;
-  window.ULT={custos:[['Material',mat],['Energia',en],['Desgaste da impressora',dep],['Insumos',ins],['Margem de falha',vf],['Comissão do modelador',com]],tot,rows};
+  window.ULT={custos:[['Material',mat],['Energia',en],['Desgaste da impressora',dep],['Insumos',ins],['Margem de falha',vf],['Comissão do modelador',comV]],tot,rows};
   count($('sumCusto'),tot);count($('sumPreco'),rows[0][2]);
 }
 let tm;
@@ -385,7 +412,7 @@ calcular();
       const r=await ask(await toB64(f),get());
       const p=num(r.peso_g),t=num(r.tempo_horas),c=num(r.copias),ok=[];
       if(p){$('peso').value=+p.toFixed(2);flash('peso');ok.push(fmt(p,1)+' g')}
-      if(t){$('tempo').value=+t.toFixed(2);flash('tempo');ok.push(fmt(t,2)+' h')}
+      if(t){$('tempo').value=(+t.toFixed(2)).toString().replace('.',',');flash('tempo');ok.push(fmt(t,2)+' h')}
       if(c){$('copias').value=Math.max(1,Math.round(c));flash('copias');ok.push(Math.max(1,Math.round(c))+' cópia(s)')}
       if(ok.length){calcular();msg.textContent='Preenchido: '+ok.join(' · ')+'. Confira os valores.'}
       else msg.textContent='Não achei peso nem tempo na foto. Envie a tela com o resultado do fatiamento.';
@@ -416,6 +443,79 @@ calcular();
     }
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     $('expMsg').textContent='Arquivo '+name+' gerado. Abra no Excel ou no Google Planilhas.';
+  });
+})();
+
+/* Exportar imagem PNG (estética do site) */
+(function(){
+  const W=860,P=44,CR=18,F='Inter, system-ui, sans-serif',L=72,R=788;
+  const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+  function render(c,dry,sel){
+    const U=window.ULT;let y=P;
+    const T=(t,x,yy,f,col,al)=>{if(dry)return;c.font=f;c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,yy)};
+    const card=h=>{if(dry)return;c.fillStyle='#1c1d1f';rr(c,P,y,W-2*P,h,CR);c.fill()};
+    const line=yy=>{if(dry)return;c.fillStyle='rgba(255,255,255,.07)';c.fillRect(L,yy,R-L,1)};
+    const block=(title,rows)=>{
+      const h=52+rows.length*34;card(h);
+      T(title,L,y+20,'600 13px '+F,'#bff23a');
+      let yy=y+52;
+      rows.forEach((r,i)=>{
+        if(i)line(yy-9);
+        T(r[0],L,yy,'400 16px '+F,'#f4f5f4');
+        T(r[1],R,yy,'600 16px '+F,r[2]||'#f4f5f4','right');
+        yy+=34;
+      });
+      y+=h+16;
+    };
+    T('CALCULADORA 3D',P,y,'600 13px '+F,'#bff23a');y+=24;
+    T('Resumo de custos e preços',P,y,'700 26px '+F,'#f4f5f4');y+=40;
+    T('Gerado em '+new Date().toLocaleDateString('pt-BR'),P,y,'400 14px '+F,'#8d9298');y+=36;
+
+    if(sel.includes('par')){
+      block('PARÂMETROS',[...document.querySelectorAll('.form .fld')].map(f=>[f.querySelector('label').textContent,f.querySelector('input').value.replace('.',',')]));
+    }
+    if(sel.includes('cust')){
+      block('CUSTO POR PEÇA',U.custos.map(x=>[x[0],money(x[1])]));
+    }
+    if(sel.includes('tot')){
+      card(96);
+      T('Custo total por peça',L,y+30,'600 16px '+F,'#f4f5f4');
+      T(money(U.tot),R,y+26,'700 30px '+F,'#bff23a','right');
+      y+=112;
+    }
+    if(sel.includes('venda')){
+      const n=U.rows.length,h=76+n*34;card(h);
+      T('ESTRATÉGIA DE VENDA',L,y+20,'600 13px '+F,'#bff23a');
+      const cols=[[L,'left'],[402,'right'],[612,'right'],[R,'right']];
+      ['Pacote','Preço/peça','Cliente paga','Lucro'].forEach((t,i)=>T(t,cols[i][0],y+52,'500 13px '+F,'#8d9298',cols[i][1]));
+      U.rows.forEach((r,j)=>{
+        const yy=y+84+j*34;
+        if(j)line(yy-9);
+        [r[0],money(r[2]),money(r[3]),money(r[4])].forEach((t,i)=>T(t,cols[i][0],yy,(i?'600 ':'400 ')+'16px '+F,i===3?'#bff23a':'#f4f5f4',cols[i][1]));
+      });
+      y+=h+16;
+    }
+    return y-16+P;
+  }
+  $('btnPngToggle').addEventListener('click',()=>{$('pngBox').hidden=!$('pngBox').hidden});
+  $('btnPng').addEventListener('click',async()=>{
+    const sel=[...document.querySelectorAll('#pngBox input:checked')].map(i=>i.value),msg=$('pngMsg');
+    if(!sel.length){msg.textContent='Escolha pelo menos uma informação.';return}
+    calcular();
+    try{await document.fonts.load('600 16px Inter');await document.fonts.load('700 16px Inter')}catch(e){}
+    const H=render(null,true,sel),S=2,cv=document.createElement('canvas');
+    cv.width=W*S;cv.height=H*S;
+    const c=cv.getContext('2d');c.scale(S,S);c.textBaseline='top';
+    c.fillStyle='#131415';c.fillRect(0,0,W,H);
+    render(c,false,sel);
+    cv.toBlob(async blob=>{
+      const name='calculadora-3d-'+new Date().toISOString().slice(0,10)+'.png',file=new File([blob],name,{type:'image/png'});
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:'Calculadora 3D'});msg.textContent='Imagem pronta para enviar.';return}catch(e){if(e.name==='AbortError')return}
+      }
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      msg.textContent='Imagem '+name+' gerada.';
+    },'image/png');
   });
 })();
 
