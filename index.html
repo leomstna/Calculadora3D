@@ -88,6 +88,7 @@ h1{font-size:clamp(26px,4.2vw,42px);font-weight:700;letter-spacing:-.03em;line-h
 .gh{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--g2);margin:20px 0 10px}
 .ct+.gh{margin-top:0}
 .hn{display:block;font-size:11px;color:var(--mut);margin-top:5px}
+.hn.warn{color:#ffb36b}
 .big{text-align:center;padding:20px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(190,242,58,.16),rgba(63,143,31,.08));border:1px solid rgba(190,242,58,.25);margin-bottom:10px}
 .big small{display:block;color:var(--mut);font-size:13px;margin-bottom:6px}
 .big b{font-size:clamp(34px,6vw,46px);color:var(--lime);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -232,7 +233,7 @@ ol{margin:10px 0 2px;padding-left:20px;line-height:1.7}
     <h3 class="gh">Material</h3>
     <div class="form"><div class="fld"><label>Preço do filamento (R$/kg)</label><input type="number" inputmode="decimal" id="precoFilamento" value="120" step="0.01"></div><div class="fld"><label>Peso total da mesa (g)</label><input type="number" inputmode="decimal" id="peso" value="12" step="1"><small class="hn">como mostra o fatiador</small></div></div>
     <h3 class="gh">Impressão</h3>
-    <div class="form"><div class="fld"><label>Tempo total da mesa (horas)</label><input type="text" inputmode="decimal" id="tempo" value="0,5" autocomplete="off"><small class="hn">ex.: 1:30</small></div><div class="fld"><label>Consumo da impressora (W)</label><input type="number" inputmode="decimal" id="potencia" value="250" step="1"></div><div class="fld"><label>Preço do kWh (R$)</label><input type="number" inputmode="decimal" id="kwh" value="0.95" step="0.01"></div><div class="fld"><label>Cópias na mesa</label><input type="number" inputmode="numeric" id="copias" value="1" min="1" step="1"><small class="hn">peças impressas juntas</small></div></div>
+    <div class="form"><div class="fld"><label>Tempo total da mesa (horas)</label><input type="text" inputmode="text" id="tempo" value="0:30" autocomplete="off" maxlength="8"><small class="hn">ex.: 1:30</small><small class="hn warn" id="tempoAviso" role="alert" hidden></small></div><div class="fld"><label>Consumo da impressora (W)</label><input type="number" inputmode="decimal" id="potencia" value="250" step="1"></div><div class="fld"><label>Preço do kWh (R$)</label><input type="number" inputmode="decimal" id="kwh" value="0.95" step="0.01"></div><div class="fld"><label>Cópias na mesa</label><input type="number" inputmode="numeric" id="copias" value="1" min="1" step="1"><small class="hn">peças impressas juntas</small></div></div>
     <h3 class="gh">Extras</h3>
     <div class="form"><div class="fld"><label>Valor da impressora (R$)</label><input type="number" inputmode="decimal" id="valorMaquina" value="1500" step="1"><small class="hn">usado para calcular o desgaste</small></div><div class="fld"><label>Insumos/acabamento (R$)</label><input type="number" inputmode="decimal" id="insumos" value="0.25" step="0.01"><small class="hn">argola, caixa...</small></div><div class="fld"><label>Margem de falha (%)</label><input type="number" inputmode="decimal" id="falha" value="10" step="1"><small class="hn">cobre peças que dão errado</small></div><div class="fld"><label>Comissão do modelador (%)</label><input type="number" inputmode="decimal" id="comissao" value="0" step="1"><small class="hn">% sobre o custo da peça</small></div></div>
     <button class="btn" id="btnCalc" type="button"><span class="shiny">Calcular Custos e Preços</span></button>
@@ -349,10 +350,13 @@ document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.c
 
 /* Cálculo */
 function parseHoras(v){
-  v=String(v).trim().toLowerCase();
-  const m=v.match(/^(\d+)\s*(h|:)\s*(\d{1,2})?$/);
-  if(m) return +m[1]+(m[3]?+m[3]/60:0);
-  return parseFloat(v.replace(',','.'))||0;
+  const [h,m]=String(v).split(':');
+  return (+h||0)+(+m||0)/60;
+}
+function toHM(t){
+  let h=Math.floor(t+1e-9),m=Math.round((t-h)*60);
+  if(m===60){h++;m=0}
+  return h+':'+String(m).padStart(2,'0');
 }
 function calcular(){
   const n=id=>parseFloat($(id).value)||0;
@@ -412,7 +416,7 @@ calcular();
       const r=await ask(await toB64(f),get());
       const p=num(r.peso_g),t=num(r.tempo_horas),c=num(r.copias),ok=[];
       if(p){$('peso').value=+p.toFixed(2);flash('peso');ok.push(fmt(p,1)+' g')}
-      if(t){$('tempo').value=(+t.toFixed(2)).toString().replace('.',',');flash('tempo');ok.push(fmt(t,2)+' h')}
+      if(t){$('tempo').value=toHM(t);flash('tempo');ok.push(fmt(t,2)+' h')}
       if(c){$('copias').value=Math.max(1,Math.round(c));flash('copias');ok.push(Math.max(1,Math.round(c))+' cópia(s)')}
       if(ok.length){calcular();msg.textContent='Preenchido: '+ok.join(' · ')+'. Confira os valores.'}
       else msg.textContent='Não achei peso nem tempo na foto. Envie a tela com o resultado do fatiamento.';
@@ -516,6 +520,22 @@ calcular();
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
       msg.textContent='Imagem '+name+' gerada.';
     },'image/png');
+  });
+})();
+
+/* Campo de horas: só números e ":" */
+(function(){
+  const t=$('tempo'),av=$('tempoAviso');let tm;
+  t.addEventListener('input',()=>{
+    const antes=t.value;
+    let v=antes.replace(/[^0-9:]/g,'');
+    const i=v.indexOf(':');
+    if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/:/g,'');
+    if(v!==antes){
+      t.value=v;
+      av.textContent='Só é permitido número e ":" (ex.: 1:30)';
+      av.hidden=false;clearTimeout(tm);tm=setTimeout(()=>av.hidden=true,2500);
+    }
   });
 })();
 
